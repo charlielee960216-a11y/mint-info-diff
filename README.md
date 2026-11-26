@@ -1,5 +1,25 @@
 # Mint Info Diff
 
+[Open the browser demo](https://mint-info-diff.charlielee960216.chatgpt.site/) and select **Load worked example** to try it without downloading anything.
+
+### Try a NUT-05 change
+
+Paste these into the before and after fields. Both describe the same two payment methods in different orders. Only the `disabled` flag changes.
+
+**Before**
+
+```json
+{"nuts":{"5":{"methods":[{"method":"bolt11","unit":"sat","max_amount":500},{"method":"bolt11","unit":"usd","max_amount":2}],"disabled":false}}}
+```
+
+**After**
+
+```json
+{"nuts":{"5":{"methods":[{"method":"bolt11","unit":"usd","max_amount":2},{"method":"bolt11","unit":"sat","max_amount":500}],"disabled":true}}}
+```
+
+Expected result: one row, `NUT-5 / disabled`, from `false` to `true`. Change the after flag back to `false` and compare again to see zero changes. Both examples use synthetic values.
+
 Compare two public Cashu mint information snapshots locally. Open index.html, choose **Load worked example**, then compare your own snapshots. The example shows a lower NUT-04 maximum and a changed NUT-09 support flag.
 
 The page compares advertised settings. It does not connect to a mint or check a balance. A missing field is displayed as absent. Reordering a NUT-04 or NUT-05 method list has no effect on the result. Numeric magnitudes beyond JavaScript’s safe integer range stop the comparison, including values nested inside payment methods. Monetary limits should be supplied as integers in the units advertised by the mint.
