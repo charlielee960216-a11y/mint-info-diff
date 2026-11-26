@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={};vm.runInNewContext(fs.readFileSync(__dirname+'/diff.js','utf8'),ctx);
+const x={nuts:{4:{methods:[{method:'bolt11',unit:'sat',max_amount:100},{method:'bolt11',unit:'usd',max_amount:2}]},9:{supported:true}}};
+const compare=(a,b)=>ctx.changes(JSON.stringify(a),JSON.stringify(b));const y=structuredClone(x);
+y.nuts[4].methods.reverse();assert.equal(compare(x,y).length,0);
+y.nuts[4].methods[1].max_amount=50;assert.equal(compare(x,y).length,1);
+y.nuts[9].supported=false;assert.equal(compare(x,y).length,2);
+delete y.nuts[9];assert.ok(compare(x,y).some(row=>row[2]==='Absent'));
+assert.throws(()=>compare({},x));assert.throws(()=>ctx.settings('broken'));
+y.nuts[4].methods.push(y.nuts[4].methods[0]);assert.throws(()=>compare(x,y));
+const snapshot = limit => '{"nuts":{"4":{"methods":[{"method":"bolt11","unit":"sat","max_amount":' + limit + '}]}}}';
+const maximum = '9007199254740991';
+assert.equal(ctx.changes(snapshot(maximum), snapshot('9007199254740990')).length, 1);
+assert.throws(() => ctx.changes(snapshot('9007199254740992'), snapshot('9007199254740993')), /supported range/);
+assert.throws(() => ctx.settings(snapshot('1e400')), /supported range/);
+assert.throws(() => ctx.settings(snapshot('-9007199254740992')), /supported range/);
+console.log('11 checks passed.');
