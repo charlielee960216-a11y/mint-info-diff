@@ -40,3 +40,5 @@ function changes(before,after) {
   const a=settings(before), b=settings(after);
   return [...new Set([...a.keys(),...b.keys()])].sort().filter(k=>a.get(k)!==b.get(k)).map(k=>[JSON.parse(k).join(' / '),a.get(k)??'Absent',b.get(k)??'Absent']);
 }
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { changes };
