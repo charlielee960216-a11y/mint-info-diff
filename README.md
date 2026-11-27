@@ -30,6 +30,8 @@ Run the regression checks with `node test.cjs` in the extracted folder. There ar
 
 From the GitHub checkout, run `node compare.cjs before.json after.json` with two local [NUT-06 mint information](https://cashubtc.github.io/nuts/06/) snapshots. The command prints a JSON array. Exit status 0 means the compared settings match, 1 means they changed, and 2 means the command could not complete. Diagnostics go to standard error. Added settings omit `before`; removed settings omit `after`. An explicit JSON null is preserved.
 
+To compare a freshly generated snapshot without saving a second file, pipe its JSON output to `node compare.cjs before.json -`. To supply the older snapshot through standard input instead, use `node compare.cjs - after.json`. Only one argument can be `-`. UTF-8 snapshots with an initial byte-order mark are accepted by the CLI.
+
 For the NUT-05 example above, the output is `[{"setting":"NUT-5 / disabled","before":false,"after":true}]`. The comparison covers `nuts`, `name`, `version`, `pubkey`, `motd`, and `max_array_length`. Changes only to other top-level fields, including the response timestamp, produce an empty array.
 
 Built in November 2026 with AI assistance.
